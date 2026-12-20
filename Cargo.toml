@@ -1,0 +1,28 @@
+[package]
+name = "localsquad"
+version = "0.1.2"
+edition = "2021"
+rust-version = "1.88"
+
+[[bin]]
+name = "LocalSquad"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["rt-multi-thread","macros","net","io-util","time","sync"] }
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"
+hex = "0.4"
+rand = "0.8"
+snow = "0.10"
+sha2 = "0.10"
+if-addrs = "0.14"
+rusqlite = {version="0.37", features=["bundled"]}
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version="0.61", features=["Win32_Security_Cryptography","Win32_UI_WindowsAndMessaging","Win32_Foundation","Win32_Globalization"] }
+
+[profile.release]
+strip = true
+opt-level = 2
