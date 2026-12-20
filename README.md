@@ -167,18 +167,3 @@ cargo clippy
 cargo test
 ```
 
-## License
-
-Refer to the repository's `LICENSE` file, if provided, for applicable licensing terms. No additional license permissions are granted by this README.
-
----
-
-<div align="center">
-
-**LocalSquad**
-
-*Stay connected. Even when the internet is not.*
-
-Built with Rust.
-
-</div>
