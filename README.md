@@ -75,6 +75,10 @@ Each instance discovers available peers, establishes communication over the LAN 
 - Another computer running LocalSquad for peer communication
 - Microphone and audio output for voice calls
 
+### Quick Start
+
+Go to the [releases page](https://github.com/Sorcerers-Curse/LocalSquad/releases) and install the required version. Unpack the archive and run the executable file.
+
 ### Build from source
 
 Install the [Rust toolchain](https://rustup.rs/) and [Git](https://git-scm.com/). On Windows, the MSVC Rust toolchain may also require the Visual Studio C++ Build Tools.
@@ -84,14 +88,6 @@ Clone this repository using its GitHub **Code** menu, open the project directory
 ```powershell
 cargo build --release
 ```
-
-To launch the application during development:
-
-```powershell
-cargo run --release
-```
-
-For a standard Cargo binary project, release executables are generated in `target/release/`. Follow any additional build instructions supplied with the repository.
 
 ### Connect to other users
 
@@ -146,11 +142,6 @@ Contributions are welcome, including bug fixes, Rust code improvements, interfac
 
 For bug reports, include the application version, Windows version, relevant network configuration, reproduction steps and expected behavior. Remove personal information from logs before sharing them.
 
-For code contributions, keep changes focused and run the applicable project checks before submitting a pull request:
+## License
 
-```powershell
-cargo fmt --check
-cargo clippy
-cargo test
-```
-
+[MIT License](https://github.com/Sorcerers-Curse/LocalSquad/blob/main/LICENSE)
