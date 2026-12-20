@@ -2,8 +2,6 @@
 
 # LocalSquad
 
-**Your network. Your squad. Your conversations.**
-
 A decentralized LAN messenger for Windows, written in Rust.
 
 ![Rust](https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white)
@@ -13,6 +11,8 @@ A decentralized LAN messenger for Windows, written in Rust.
 ![Status](https://img.shields.io/badge/Status-In_development-orange?style=flat-square)
 
 [Overview](#overview) · [Features](#features) · [Getting started](#getting-started) · [Localization](#localization) · [Contributing](#contributing)
+
+[![Download LocalSquad](https://img.shields.io/badge/Download-LocalSquad-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Sorcerers-Curse/LocalSquad/releases)
 
 </div>
 
@@ -137,21 +137,6 @@ LocalSquad is designed to minimize dependence on external infrastructure. Howeve
 Until the communication protocol and storage protections have been independently verified, use LocalSquad on trusted networks and avoid transmitting highly sensitive information. Local message history should be protected using appropriate operating-system access controls and disk encryption.
 
 Do not expose the application directly to the public internet unless that deployment mode is explicitly supported and secured.
-
-## Roadmap
-
-Potential directions for future development:
-
-- [ ] Group conversations and group voice calls
-- [ ] Direct file and image sharing
-- [ ] Authenticated peer identities and encrypted communication
-- [ ] Improved discovery and automatic reconnection
-- [ ] Audio quality improvements and device selection
-- [ ] Message history search and export
-- [ ] Additional themes and accessibility improvements
-- [ ] Additional operating systems and community translations
-
-The roadmap is a proposed direction, not a release commitment.
 
 ## Contributing
 
