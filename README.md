@@ -62,9 +62,9 @@ Most modern communication platforms depend on remote servers, online accounts an
 
 ```mermaid
 flowchart LR
-    A[LocalSquad 路 User A] <--> N[Local network]
-    B[LocalSquad 路 User B] <--> N
-    C[LocalSquad 路 User C] <--> N
+    A[LocalSquad User A] <--> N[Local network]
+    B[LocalSquad User B] <--> N
+    C[LocalSquad User C] <--> N
     A --- HA[(Local history A)]
     B --- HB[(Local history B)]
     C --- HC[(Local history C)]
