@@ -10,7 +10,7 @@ A decentralized LAN messenger for Windows, written in Rust.
 ![Languages](https://img.shields.io/badge/Languages-10-5865F2?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-In_development-orange?style=flat-square)
 
-[Overview](#overview) · [Features](#features) · [Getting started](#getting-started) · [Localization](#localization) · [Contributing](#contributing)
+[Overview](#overview) 路 [Features](#features) 路 [Getting started](#getting-started) 路 [Localization](#localization) 路 [Contributing](#contributing)
 
 [![Download LocalSquad](https://img.shields.io/badge/Download-LocalSquad-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Sorcerers-Curse/LocalSquad/releases)
 
@@ -24,7 +24,7 @@ The idea is simple: connect computers to the same local network, launch LocalSqu
 
 LocalSquad is designed for home networks, LAN parties, classrooms, laboratories, offices and isolated network environments.
 
-🚀 [Quick Start](https://github.com/Sorcerers-Curse/LocalSquad/releases)
+馃殌 [Quick Start](https://github.com/Sorcerers-Curse/LocalSquad/releases)
 
 ## Features
 
@@ -36,6 +36,12 @@ The project is being developed around the following capabilities:
 | Direct messaging | Exchange private messages with discovered peers. |
 | Voice communication | Make voice calls over the local network. |
 | Local message history | Keep conversation history on each user's own computer. |
+| File transfers | Send files up to 64 MiB with recipient approval and SHA-256 verification. |
+| Chat search | Press **Ctrl+F** to search the current conversation. |
+| Bookmarks | Save messages privately and find them later. |
+| Replies and copying | Quote a message, jump to the original or copy its text. |
+| Push-to-talk | Hold **Ctrl+Space** to speak while the app is in focus. |
+| Do not disturb | Silence alerts and decline incoming calls and file offers while still receiving messages. |
 | Offline operation | Communicate within a LAN without an internet connection. |
 | Multilingual interface | Ten languages, with room for community translations. |
 | Native desktop experience | A dedicated Windows application written in Rust. |
@@ -56,9 +62,9 @@ Most modern communication platforms depend on remote servers, online accounts an
 
 ```mermaid
 flowchart LR
-    A[LocalSquad · User A] <--> N[Local network]
-    B[LocalSquad · User B] <--> N
-    C[LocalSquad · User C] <--> N
+    A[LocalSquad 路 User A] <--> N[Local network]
+    B[LocalSquad 路 User B] <--> N
+    C[LocalSquad 路 User C] <--> N
     A --- HA[(Local history A)]
     B --- HB[(Local history B)]
     C --- HC[(Local history C)]
@@ -108,9 +114,9 @@ LocalSquad is intended to support the following languages:
 | German | Deutsch | `de` |
 | Spanish | Español | `es` |
 | French | Français | `fr` |
-| Chinese | 中文 | `zh` |
+| Chinese | 中国人 | `zh` |
 | Japanese | 日本語 | `ja` |
-| Korean | 한국어 | `ko` |
+| Korean | 한국인 | `ko` |
 | Vietnamese | Tiếng Việt | `vi` |
 | Russian | Русский | `ru` |
 | Ukrainian | Українська | `uk` |
