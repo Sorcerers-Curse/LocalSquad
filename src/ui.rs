@@ -44,6 +44,7 @@ async fn client(a: Shared, mut socket: WebSocket) {
             c.emit(json!({"type":"error","key":i18n::error_key(&e)}))
         }
     }
+    let generation = Arc::new(std::sync::atomic::AtomicU64::new(0));
     let mut ping = interval(Duration::from_secs(10));
     let mut last = Instant::now();
     loop {
@@ -53,6 +54,10 @@ async fn client(a: Shared, mut socket: WebSocket) {
             match incoming{
               Some(Ok(Message::Text(s)))=>{
                  if let Ok(v)=serde_json::from_str::<Value>(&s){
+                   if v["type"]=="search"{
+                       start_search(&a,&generation,v);
+                       continue;
+                   }
                    let mut c=a.lock();
                    if let Err(e)=c.command(&a,v){c.emit(json!({"type":"error","key":i18n::error_key(&e)}))}
                  }
@@ -75,9 +80,47 @@ async fn client(a: Shared, mut socket: WebSocket) {
             break;
         }
     }
+    generation.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let mut c = a.lock();
     c.ui = None;
     c.exit_at = Instant::now() + Duration::from_secs(6);
+}
+fn start_search(a: &Shared, generation: &Arc<std::sync::atomic::AtomicU64>, v: Value) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let ticket = generation.fetch_add(1, Relaxed) + 1;
+    if v["cancel"] == true {
+        return;
+    }
+    let epoch = generation.clone();
+    let c = a.lock();
+    let Some(ui) = c.ui.clone() else { return };
+    let Some(path) = c.db.0.path().map(str::to_owned) else {
+        return;
+    };
+    drop(c);
+    tokio::task::spawn_blocking(move || {
+        let stale = || epoch.load(Relaxed) != ticket || ui.is_closed();
+        if stale() {
+            return;
+        }
+        let run = || -> Result<Vec<Value>> {
+            let db = db::Db(rusqlite::Connection::open_with_flags(
+                path,
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )?);
+            db.search(
+                v["peer"].as_str().unwrap_or(""),
+                v["text"].as_str().unwrap_or(""),
+                v["starred"] == true,
+                v["before"].as_i64().unwrap_or(i64::MAX),
+                stale,
+            )
+        };
+        let hits = run();
+        if !stale() {
+            let _=ui.blocking_send(json!({"type":"results","peer":v["peer"],"request":v["request"],"failed":hits.is_err(),"hits":hits.unwrap_or_default()}));
+        }
+    });
 }
 pub async fn serve(a: Shared, listener: tokio::net::TcpListener) -> Result<()> {
     let router = Router::new()
@@ -98,7 +141,9 @@ pub async fn serve(a: Shared, listener: tokio::net::TcpListener) -> Result<()> {
                         "\n",
                         include_str!("../ui/app.js"),
                         "\n",
-                        include_str!("../ui/call.js")
+                        include_str!("../ui/call.js"),
+                        "\n",
+                        include_str!("../ui/extras.js")
                     ),
                 )
             }),

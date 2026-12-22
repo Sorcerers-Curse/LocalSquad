@@ -13,7 +13,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function tone(notes) {
-  if (localStorage.sound === "off") return;
+  if (quietOn() || localStorage.sound === "off") return;
   unlock();
   const t = context.currentTime;
   notes.forEach((f, i) => {
@@ -105,7 +105,7 @@ function hangup(notify = true, why = "") {
   $("level").style.width = "0%";
   $("share").classList.remove("selected");
   setTip($("share"), tr("share"));
-  $("mute").classList.remove("selected");
+  $("mute").classList.remove("selected", "hold");
   icon($("mute"), "mic", tr("mute"));
   renderChat();
   renderPeople();
@@ -151,6 +151,11 @@ async function prepare(c) {
     bundlePolicy: "max-bundle",
   }));
   const track = stream.getAudioTracks()[0];
+  c.ptt = pttOn();
+  if (c.ptt) {
+    track.enabled = false;
+    syncPtt(c, false);
+  }
   track.onended = () => {
     if (c === call) hangup(true, tr("err.micLost"));
   };
@@ -272,7 +277,7 @@ function signal(id, data) {
     return;
   const { kind, payload } = data;
   if (kind === "ring") {
-    if (call || document.querySelector("dialog[open]")) {
+    if (quietOn() || call || document.querySelector("dialog[open]")) {
       tx({ id: data.id, peer: id }, "busy");
       return;
     }
@@ -362,6 +367,7 @@ $("play").onclick = async () => {
   $("play").hidden = true;
 };
 $("mute").onclick = () => {
+  if (call?.ptt) return;
   const t = call?.stream?.getAudioTracks()[0];
   if (!t) return;
   t.enabled = !t.enabled;

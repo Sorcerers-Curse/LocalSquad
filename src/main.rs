@@ -71,6 +71,7 @@ struct Link {
     name: String,
     trusted: bool,
     remote: bool,
+    files: bool,
     cursor: i64,
 }
 impl Link {
@@ -82,10 +83,24 @@ impl Link {
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Wire {
     Ping,
-    Hello { name: String, trusted: bool },
-    Text { id: String, text: String },
-    Ack { id: String },
-    Signal { data: Value },
+    Hello {
+        name: String,
+        trusted: bool,
+        #[serde(default)]
+        files: bool,
+    },
+    Text {
+        id: String,
+        text: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reply: Option<db::Reference>,
+    },
+    Ack {
+        id: String,
+    },
+    Signal {
+        data: Value,
+    },
     Typing,
 }
 
@@ -111,6 +126,7 @@ impl Core {
             p["name"] = json!(l.name);
             p["trusted"] = json!(l.trusted);
             p["remote"] = json!(l.remote);
+            p["files"] = json!(l.files);
             p["ip"] = json!(l.ip);
             p["online"] = json!(true);
         }
@@ -129,6 +145,7 @@ impl Core {
                     l.tx.try_send(Wire::Text {
                         id: m.id,
                         text: m.text,
+                        reply: m.quote.map(|q| q.target),
                     })?;
                     l.cursor = m.seq;
                 }
@@ -140,7 +157,12 @@ impl Core {
         let l = self.links.get_mut(peer).context("err.offline")?;
         match packet {
             Wire::Ping => {}
-            Wire::Hello { name, trusted } => {
+            Wire::Hello {
+                name,
+                trusted,
+                files,
+            } => {
+                l.files = files;
                 ensure!(name_ok(&name));
                 l.name = name;
                 l.remote = trusted;
@@ -158,8 +180,12 @@ impl Core {
                     return Ok(());
                 }
                 match other {
-                    Wire::Text { id, text } => {
-                        let msg = self.db.insert(peer, &id, false, &text)?;
+                    Wire::Text { id, text, reply } => {
+                        let parent = match reply {
+                            Some(r) => self.db.remote_target(peer, &r)?,
+                            None => None,
+                        };
+                        let msg = self.db.insert(peer, &id, false, &text, parent)?;
                         l.tx.try_send(Wire::Ack { id })?;
                         if let Some(m) = msg {
                             self.emit(json!({"type":"message","peer":peer,"msg":m}));
@@ -198,6 +224,7 @@ impl Core {
                     let _ = l.tx.try_send(Wire::Hello {
                         name: self.name.clone(),
                         trusted: l.trusted,
+                        files: true,
                     });
                 }
                 self.contacts(me)?;
@@ -216,6 +243,7 @@ impl Core {
                     l.tx.try_send(Wire::Hello {
                         name: self.name.clone(),
                         trusted: yes,
+                        files: true,
                     })?;
                 } else {
                     ensure!(!yes, "err.offline");
@@ -225,6 +253,18 @@ impl Core {
                 }
                 self.contacts(me)?;
                 self.flush(peer)?;
+            }
+            "bookmark" => {
+                let seq = v["seq"].as_i64().context("err.generic")?;
+                self.db.bookmark(peer, seq, v["on"] == true)?;
+                self.emit(json!({"type":"bookmark","peer":peer,"seq":seq,"on":v["on"]==true}));
+            }
+            "around" => {
+                let seq = v["seq"].as_i64().context("err.generic")?;
+                let page = self.db.around(peer, seq)?;
+                self.emit(
+                    json!({"type":"history","peer":peer,"older":false,"focus":seq,"messages":page}),
+                );
             }
             "history" => {
                 let before = v["before"].as_i64().unwrap_or(i64::MAX);
@@ -246,7 +286,7 @@ impl Core {
                 ensure!(self.db.trusted(peer)?, "err.verify");
                 let msg = self
                     .db
-                    .insert(peer, &random_id(), true, text)?
+                    .insert(peer, &random_id(), true, text, v["reply"].as_i64())?
                     .context("err.save")?;
                 self.emit(json!({"type":"message","peer":peer,"msg":msg}));
                 self.contacts(me)?;
@@ -320,5 +360,17 @@ mod tests {
         assert_eq!(code("a", "b"), code("b", "a"));
         assert_ne!(code("a", "b"), code("a", "c"));
         assert!(!name_ok("a\u{202e}b"));
+    }
+
+    #[test]
+    fn accepts_v012_without_file_or_reply_fields() -> Result<()> {
+        let hello =
+            serde_json::from_value::<Wire>(json!({"type":"hello","name":"Alex","trusted":true}))?;
+        assert!(matches!(hello, Wire::Hello { files: false, .. }));
+        let msg =
+            serde_json::from_value::<Wire>(json!({"type":"text","id":random_id(),"text":"hello"}))?;
+        assert!(matches!(msg, Wire::Text { reply: None, .. }));
+        assert!(serde_json::to_value(msg)?.get("reply").is_none());
+        Ok(())
     }
 }

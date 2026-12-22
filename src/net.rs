@@ -93,6 +93,7 @@ async fn session(mut s: TcpStream, app: Shared, out: bool, expected: Option<Stri
         tx.try_send(Wire::Hello {
             name: c.name.clone(),
             trusted,
+            files: true,
         })?;
         c.links.insert(
             id.clone(),
@@ -102,6 +103,7 @@ async fn session(mut s: TcpStream, app: Shared, out: bool, expected: Option<Stri
                 name: String::new(),
                 trusted,
                 remote: false,
+                files: false,
                 cursor: 0,
             },
         );

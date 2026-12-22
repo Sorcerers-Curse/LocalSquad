@@ -113,6 +113,7 @@ window.addEventListener("hashchange", () => {
 });
 ws.onclose = () => {
   document.body.classList.remove("loading");
+  stopTransfer(false);
   hangup(false);
   toast(tr("err.window"), 86400000);
 };
@@ -184,11 +185,15 @@ function renderChat() {
       ? tr("peerVerify")
       : tr("beforeChat");
   $("draft").disabled = !p.trusted || !!(p.online && !p.remote);
+  refreshAttach(p);
   $("submit").disabled = $("draft").disabled || !$("draft").value.trim();
 }
 function choose(id) {
   if (active) drafts.set(active, $("draft").value);
   active = id;
+  $("latest").classList.remove("unread");
+  $("latest").hidden = true;
+  renderReply();
   $("draft").value = drafts.get(id) || "";
   $("typing").textContent = "";
   $("messages").replaceChildren();
@@ -203,7 +208,13 @@ function choose(id) {
   }
 }
 function markRead() {
-  if (active && peer(active)?.unread && !document.hidden && document.hasFocus())
+  if (
+    $("latest").hidden &&
+    active &&
+    peer(active)?.unread &&
+    !document.hidden &&
+    document.hasFocus()
+  )
     send("read", { peer: active });
 }
 window.addEventListener("focus", markRead);
@@ -224,6 +235,7 @@ function message(m) {
     time.append(ack);
   }
   b.append(body, time);
+  decorateMessage(b, m);
   return b;
 }
 function dates() {
@@ -251,11 +263,24 @@ $("more").onclick = () => {
 ws.onmessage = ({ data }) => {
   const v = JSON.parse(data);
   switch (v.type) {
+    case "results":
+      renderResults(v);
+      break;
+    case "bookmark": {
+      if (active === v.peer) {
+        const button = $("messages").querySelector(
+          '[data-seq="' + v.seq + '"] .mark',
+        );
+        if (button) markStyle(button, v.on);
+      }
+      break;
+    }
     case "languages":
       setupLanguages(v);
       break;
     case "contacts":
       list = v.list;
+      checkTransfer();
       me = v.me;
       if (!me) {
         if (!$("welcome").open) $("welcome").showModal();
@@ -283,11 +308,18 @@ ws.onmessage = ({ data }) => {
       dates();
       $("more").hidden = v.messages.length < 50;
       $("more").disabled = false;
-      if (v.older) h.scrollTop += h.scrollHeight - old;
+      if (!v.older) $("latest").hidden = !v.focus;
+      if (v.focus) focusMessage(v.focus);
+      else if (v.older) h.scrollTop += h.scrollHeight - old;
       else bottom();
       break;
     }
     case "message":
+      if (active === v.peer && !$("latest").hidden) {
+        if (v.msg.mine) goLatest();
+        else $("latest").classList.add("unread");
+        break;
+      }
       if (active === v.peer) {
         const h = $("history"),
           near = h.scrollHeight - h.scrollTop - h.clientHeight < 110;
@@ -315,7 +347,8 @@ ws.onmessage = ({ data }) => {
       }
       break;
     case "signal":
-      signal(v.peer, v.data);
+      if (v.data?.kind === "file-v1") fileEvent(v.peer, v.data);
+      else signal(v.peer, v.data);
       break;
     case "error":
       toast(tr(v.key));
@@ -348,8 +381,14 @@ $("composer").onsubmit = (e) => {
   if (
     !d.disabled &&
     d.value.trim() &&
-    send("send", { peer: active, text: d.value })
+    send("send", {
+      peer: active,
+      text: d.value,
+      reply: replies.get(active)?.seq,
+    })
   ) {
+    replies.delete(active);
+    renderReply();
     d.value = "";
     sizeDraft();
     d.focus();
@@ -385,6 +424,7 @@ $("confirm").onclick = () => {
   $("security").close();
 };
 $("options").onclick = async () => {
+  $("ptt").checked = pttOn();
   $("rename").value = me;
   $("settings").showModal();
   $("sound").checked = localStorage.sound !== "off";
@@ -412,6 +452,7 @@ $("options").onclick = async () => {
 $("profile").onsubmit = (e) => {
   e.preventDefault();
   if (!$("rename").value.trim()) return toast(tr("err.name"));
+  localStorage.ptt = $("ptt").checked ? "on" : "off";
   localStorage.device = $("devices").value;
   localStorage.sound = $("sound").checked ? "on" : "off";
   localStorage.noise = $("noise").checked ? "on" : "off";

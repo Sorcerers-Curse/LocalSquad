@@ -83,6 +83,7 @@ function applyLanguage(code) {
   dates();
   renderPeople();
   renderChat();
+  refreshExtras();
   if (call) {
     updateCallLabels(call);
     if (call.phase === "live" && call.started) metrics(call);
@@ -107,6 +108,7 @@ function updateCallLabels(c) {
     $("mute"),
     tr($("mute").classList.contains("selected") ? "unmute" : "mute"),
   );
+  if (c.ptt) setTip($("mute"), tr("ptt"));
   setTip(
     $("share"),
     tr(c.fallback ? "requiresWebRTC" : c.display ? "stopShare" : "share"),
