@@ -24,7 +24,7 @@ The idea is simple: connect computers to the same local network, launch LocalSqu
 
 LocalSquad is designed for home networks, LAN parties, classrooms, laboratories, offices and isolated network environments.
 
-馃殌 [Quick Start](https://github.com/Sorcerers-Curse/LocalSquad/releases)
+[Quick Start](https://github.com/Sorcerers-Curse/LocalSquad/releases)
 
 ## Features
 
