@@ -10,7 +10,7 @@ A decentralized LAN messenger for Windows, written in Rust.
 ![Languages](https://img.shields.io/badge/Languages-10-5865F2?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-In_development-orange?style=flat-square)
 
-[Overview](#overview) 路 [Features](#features) 路 [Getting started](#getting-started) 路 [Localization](#localization) 路 [Contributing](#contributing)
+[Overview](#overview) [Features](#features) [Getting started](#getting-started) [Localization](#localization) [Contributing](#contributing)
 
 [![Download LocalSquad](https://img.shields.io/badge/Download-LocalSquad-238636?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Sorcerers-Curse/LocalSquad/releases)
 
